@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Math Atlas · 745 живых 60fps демо (OpenAI + Anthropic)</title>
+  <meta name="description" content="Интерактивный 60fps-атлас всех 730 математических открытий OpenAI и 12 прорывов Anthropic (включая полную гипотезу Римана, теорему Ферма, ETH, Смейла #9 и Навье–Стокса) — понятно даже для чайников." />
+  <meta property="og:title" content="AI Math Atlas · 745 живых 60fps демо (OpenAI + Anthropic)" />
+  <meta property="og:description" content="Потрогай руками 745 величайших математических открытий ИИ 2026 года: 18 живых 60fps движков, Атлас тем и битва OpenAI vs Anthropic." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen flex flex-col">
+
+  <!-- Sticky Global Top Bar -->
+  <header class="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--background)]/92 backdrop-blur">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <button id="brand-home" class="flex items-center gap-2.5 text-left cursor-pointer group">
+        <div class="w-8 h-8 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-mono font-bold text-sm shadow-sm">∑</div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-sm sm:text-base tracking-tight group-hover:text-[var(--primary)] transition-colors">AI Math Atlas</span>
+            <span class="hidden md:inline px-2 py-0.5 rounded-full text-[11px] font-mono border b-L">745 демо · 60fps</span>
+          </div>
+          <div class="text-[11px] text-[var(--muted-foreground)] hidden sm:block">OpenAI (730 + 3) · Anthropic (12) · понятно для чайников</div>
+        </div>
+      </button>
+
+      <!-- 3 Main Views -->
+      <nav class="flex items-center gap-1.5" role="tablist">
+        <button data-view="atlas" class="btn px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer">🧭 Атлас тем</button>
+        <button data-view="studio" class="btn px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer">🎮 Студия 745 демо</button>
+        <button data-view="duels" class="btn px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer">⚔️ OpenAI vs Anthropic</button>
+      </nav>
+
+      <!-- Global Quick Actions -->
+      <div class="flex items-center gap-1.5">
+        <button id="open-cmdk" class="btn px-2.5 py-1.5 rounded-lg text-xs bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-[var(--muted-foreground)] cursor-pointer flex items-center gap-1.5">
+          <span>🔍 Поиск</span>
+          <kbd class="hidden sm:inline px-1.5 py-0.2 rounded bg-[var(--background)] border border-[var(--border)] font-mono text-[10px]">⌘K</kbd>
+        </button>
+        <button id="global-rand" class="btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer" title="Случайное живое демо">🎲</button>
+        <button id="theme-toggle" class="btn px-2.5 py-1.5 rounded-lg text-xs bg-[var(--card)] border border-[var(--border)] hover:bg-[var(--accent)] cursor-pointer" title="Светлая / Тёмная тема">☀️</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Loading Overlay -->
+  <div id="loading-screen" class="flex-1 flex items-center justify-center p-8 text-sm text-[var(--muted-foreground)] font-mono">
+    Загружаю 745 интерактивных демонстраций OpenAI + Anthropic...
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- VIEW 1: TOPIC ATLAS (Ебейшая навигация по темам и плейлистам!)          -->
+  <!-- ======================================================================= -->
+  <main id="view-atlas" class="hidden max-w-[1440px] w-full mx-auto px-3 sm:px-5 py-6 space-y-7 flex-1">
+    <!-- Hero Spotlight -->
+    <section class="rounded-3xl bg-[var(--card)] border border-[var(--border)] p-5 sm:p-7 relative overflow-hidden">
+      <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-7 space-y-3.5">
+          <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+            <span class="px-2.5 py-1 rounded-full border b-oai">OpenAI: 730 препринтов</span>
+            <span class="px-2.5 py-1 rounded-full border b-ant">Anthropic: 12 суперпрорывов</span>
+            <span class="px-2.5 py-1 rounded-full border b-L">503 проверено в Lean 4 ✓</span>
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+            Потрогай руками все <span class="text-[var(--primary)]">745 математических открытий</span> ИИ 2026 года
+          </h1>
+          <p class="text-sm text-[var(--muted-foreground)] leading-relaxed max-w-2xl">
+            Без сухих формул и заумных PDF. На каждый документ из <b>openai/math</b> и <b>anthropics/formal-math</b> сделана своя живая 60fps-песочница: мешай воду в компьютере Навье–Стокса, ломай гипотезу Римана мышкой, жги тепловизор Hot Spots, крути 3D-ловушку Смейла #9 и стреляй фотонами мимо чёрной дыры.
+          </p>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button data-launch="734" class="btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">
+              🎵 Полная гипотеза Римана (Anthropic)
+            </button>
+            <button data-launch="711" class="btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[var(--card-2)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer">
+              💧 Компьютер из воды (OpenAI)
+            </button>
+            <button data-launch="729" class="btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[var(--card-2)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer">
+              🧊 3D-ловушка Смейла #9
+            </button>
+            <button data-launch="704" class="btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[var(--card-2)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer">
+              🔥 Тепловизор Hot Spots
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Stats Grid -->
+        <div class="lg:col-span-5 grid grid-cols-2 gap-3 text-xs">
+          <div class="rounded-2xl bg-[var(--background)] border border-[var(--border)] p-4">
+            <div class="text-[var(--muted-foreground)]">Всего живых демо</div>
+            <div class="text-3xl font-mono font-extrabold text-[var(--primary)] mt-1" id="st-total">745</div>
+            <div class="text-[var(--muted-foreground)] mt-1">18 физических и 3D движков</div>
+          </div>
+          <div class="rounded-2xl bg-[var(--background)] border border-[var(--border)] p-4">
+            <div class="text-[var(--muted-foreground)]">Прорывы тира S</div>
+            <div class="text-3xl font-mono font-extrabold text-[var(--error)] mt-1" id="st-s">78</div>
+            <div class="text-[var(--muted-foreground)] mt-1">Миллениум, Гильберт, Смейл, ETH</div>
+          </div>
+          <div class="rounded-2xl bg-[var(--background)] border border-[var(--border)] p-4">
+            <div class="text-[var(--muted-foreground)]">Открытия Anthropic</div>
+            <div class="text-3xl font-mono font-extrabold mt-1" style="color:var(--anthropic)" id="st-ant">12</div>
+            <div class="text-[var(--muted-foreground)] mt-1">Полная RH, Ферма, решётки, 3D гравитация</div>
+          </div>
+          <div class="rounded-2xl bg-[var(--background)] border border-[var(--border)] p-4">
+            <div class="text-[var(--muted-foreground)]">Проверено в Lean 4</div>
+            <div class="text-3xl font-mono font-extrabold text-[var(--success)] mt-1" id="st-lean">503</div>
+            <div class="text-[var(--muted-foreground)] mt-1">+ 3 отозванные (урок знака −1)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Curated Beginner Playlists -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <h2 class="text-base sm:text-lg font-extrabold tracking-tight">⚡ С чего начать чайнику: 6 готовых маршрутов</h2>
+        <span class="text-xs text-[var(--muted-foreground)]">Клик — и сразу попадаешь в интерактивную студию с нужной подборкой</span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" id="playlists-grid"></div>
+    </section>
+
+    <!-- Visual Topic Atlas (17 Subjects) -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold tracking-tight">🧭 Атлас 17 областей математики</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Выбери любую область — покажу все её препринты с живыми 60fps-демо, фильтрами и главным хитом</p>
+        </div>
+        <div class="flex gap-1.5 text-xs" id="atlas-org-filter">
+          <button data-aorg="all" class="btn px-2.5 py-1 rounded-lg border font-semibold cursor-pointer">Все (745)</button>
+          <button data-aorg="openai" class="btn px-2.5 py-1 rounded-lg border font-semibold cursor-pointer">OpenAI (733)</button>
+          <button data-aorg="anthropic" class="btn px-2.5 py-1 rounded-lg border font-semibold cursor-pointer">Anthropic (12)</button>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5" id="atlas-grid"></div>
+    </section>
+
+    <!-- Jump by Interactive Engine Type -->
+    <section class="space-y-3 pb-4">
+      <h2 class="text-base sm:text-lg font-extrabold tracking-tight">🎛️ Или выбери по типу симулятора (18 движков 60fps)</h2>
+      <div class="flex flex-wrap gap-2" id="atlas-engines"></div>
+    </section>
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- VIEW 2: 745-DEMO INTERACTIVE 60FPS STUDIO                               -->
+  <!-- ======================================================================= -->
+  <main id="view-studio" class="hidden max-w-[1440px] w-full mx-auto px-3 sm:px-5 py-3 flex-1 flex flex-col gap-3">
+    <!-- Breadcrumbs + Fast Stepping -->
+    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button id="bc-atlas" class="btn px-2 py-1 rounded-md bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer">🧭 Атлас</button>
+        <span class="text-[var(--muted-foreground)]">›</span>
+        <button id="bc-subj" class="btn px-2 py-1 rounded-md bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] font-semibold cursor-pointer">Тема</button>
+        <span class="text-[var(--muted-foreground)]">›</span>
+        <span id="bc-id" class="font-mono font-bold text-[var(--primary)]">#1</span>
+        <button id="toggle-drawer" class="lg:hidden btn ml-1 px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer">📋 Список (745)</button>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="st-prev" class="btn px-2.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:bg-[var(--accent)] font-semibold cursor-pointer" title="Клавиша ←">◀ Пред.</button>
+        <span id="st-pos" class="font-mono text-[var(--muted-foreground)] px-1">1 / 745</span>
+        <button id="st-next" class="btn px-2.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:bg-[var(--accent)] font-semibold cursor-pointer" title="Клавиша →">След. ▶</button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 flex-1 items-start">
+      <!-- Left Rail: Filterable List of 745 Demos -->
+      <aside id="studio-rail" class="hidden lg:flex lg:col-span-4 xl:col-span-3 rounded-2xl bg-[var(--card)] border border-[var(--border)] flex-col overflow-hidden" style="max-height: 780px;">
+        <div class="p-3 border-b border-[var(--border)] space-y-2">
+          <input id="f-search" type="search" placeholder="Поиск среди 745 демо..."
+            class="w-full px-2.5 py-1.5 rounded-lg text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+          <div class="flex gap-1" id="f-org-btns">
+            <button data-org="all" class="btn flex-1 py-1 rounded-md border text-[11px] font-semibold cursor-pointer">Все</button>
+            <button data-org="openai" class="btn flex-1 py-1 rounded-md border text-[11px] font-semibold cursor-pointer">OpenAI</button>
+            <button data-org="anthropic" class="btn flex-1 py-1 rounded-md border text-[11px] font-semibold cursor-pointer">Anthropic</button>
+          </div>
+          <select id="f-subj" class="w-full px-2 py-1.5 rounded-lg text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] cursor-pointer">
+            <option value="all">Все 17 областей математики</option>
+          </select>
+          <div class="grid grid-cols-2 gap-1.5">
+            <select id="f-eng" class="px-2 py-1.5 rounded-lg text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] cursor-pointer">
+              <option value="all">Все 18 движков</option>
+            </select>
+            <select id="f-tier" class="px-2 py-1.5 rounded-lg text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] cursor-pointer">
+              <option value="all">Все тиры</option>
+              <option value="S">Тир S (прорывы)</option>
+              <option value="A">Тир A (легенды)</option>
+              <option value="B">Тир B (крупные)</option>
+              <option value="C">Тир C</option>
+              <option value="R">Отозванные (3)</option>
+            </select>
+          </div>
+          <div class="flex items-center justify-between text-[11px] font-mono text-[var(--muted-foreground)]">
+            <span id="f-count">745 демо</span>
+            <button id="f-clear" class="underline hover:text-[var(--foreground)] cursor-pointer">Сбросить фильтры</button>
+          </div>
+        </div>
+        <div id="f-list" class="flex-1 overflow-y-auto thin-scroll p-2 space-y-1"></div>
+        <div id="f-more-wrap" class="hidden p-2 border-t border-[var(--border)]">
+          <button id="f-more" class="btn w-full py-1.5 rounded-lg text-xs font-semibold bg-[var(--background)] border border-[var(--border)] hover:bg-[var(--accent)] cursor-pointer">Показать ещё 80</button>
+        </div>
+      </aside>
+
+      <!-- Right Stage: 60FPS Canvas + Super-Flexible Controls + Beginner Guide -->
+      <section class="lg:col-span-8 xl:col-span-9 flex flex-col gap-3">
+        <div id="stage-box" class="stage-full relative rounded-2xl overflow-hidden border border-[var(--border)] bg-[var(--card)]">
+          <canvas id="stage" width="960" height="520" class="w-full h-[430px] sm:h-[510px] cursor-crosshair"></canvas>
+
+          <!-- Top-Left Identity HUD -->
+          <div class="hud absolute top-3 left-3 max-w-[68%] px-3 py-2 rounded-xl text-xs space-y-0.5 pointer-events-none">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span id="h-org" class="px-1.5 py-0.2 rounded border font-mono font-bold text-[10px] b-oai">OpenAI</span>
+              <span id="h-id" class="font-mono font-bold text-[var(--primary)]">#1</span>
+              <span id="h-tier" class="px-1.5 py-0.2 rounded border font-mono font-semibold text-[10px] b-S">Тир S</span>
+              <span id="h-lean" class="px-1.5 py-0.2 rounded border font-mono text-[10px] b-L">Lean 4 ✓</span>
+            </div>
+            <div id="h-title" class="font-bold text-sm leading-tight truncate">—</div>
+          </div>
+
+          <!-- Top-Right Formula + Live Metric + FPS -->
+          <div class="hud absolute top-3 right-3 px-3 py-2 rounded-xl text-xs text-right pointer-events-none max-w-[44%]">
+            <div class="flex items-center justify-end gap-2">
+              <span id="h-formula" class="font-mono font-bold text-[var(--primary)] truncate">—</span>
+              <span id="h-fps" class="px-1.5 py-0.2 rounded bg-[var(--background)] border border-[var(--border)] font-mono text-[10px] text-[var(--success)]">60 FPS</span>
+            </div>
+            <div id="h-metric" class="font-mono text-[11px] text-[var(--muted-foreground)] mt-0.5 truncate">—</div>
+          </div>
+
+          <!-- Bottom-Left Interaction Hint -->
+          <div id="h-hint" class="hud absolute bottom-3 left-3 px-2.5 py-1 rounded-lg text-[11px] font-mono text-[var(--muted-foreground)] pointer-events-none max-w-[75%] truncate">
+            —
+          </div>
+
+          <!-- Bottom-Right Mini Toolbar (Pause, Speed, Audio, Shot, Fullscreen) -->
+          <div class="hud absolute bottom-3 right-3 px-1.5 py-1 rounded-lg flex items-center gap-1 text-xs">
+            <button id="tb-play" class="btn px-2 py-0.5 rounded hover:bg-[var(--accent)] cursor-pointer font-mono" title="Пауза / Плей (Space)">⏸</button>
+            <button id="tb-spd" class="btn px-2 py-0.5 rounded hover:bg-[var(--accent)] cursor-pointer font-mono text-[11px]" title="Скорость симуляции">1×</button>
+            <button id="tb-audio" class="btn px-2 py-0.5 rounded hover:bg-[var(--accent)] cursor-pointer" title="Звук гармоник (для Римана)">🔇</button>
+            <button id="tb-shot" class="btn px-2 py-0.5 rounded hover:bg-[var(--accent)] cursor-pointer" title="Сохранить PNG">📷</button>
+            <button id="tb-full" class="btn px-2 py-0.5 rounded hover:bg-[var(--accent)] cursor-pointer" title="На весь экран">⛶</button>
+          </div>
+        </div>
+
+        <!-- Super-Flexible Control Deck: Submodes + 3 Instant Presets + Real-Unit Sliders -->
+        <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-3 text-xs">
+          <!-- Submodes + Presets Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[var(--border)]">
+            <div class="flex flex-wrap items-center gap-1.5" id="submode-pills"></div>
+            <div class="flex flex-wrap items-center gap-1.5" id="preset-pills"></div>
+          </div>
+
+          <!-- Sliders + Primary Action -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+            <div class="md:col-span-4">
+              <div class="flex justify-between mb-1">
+                <label for="sl-1" id="lbl-1" class="font-semibold">—</label>
+                <span id="val-1" class="font-mono font-bold text-[var(--primary)]">—</span>
+              </div>
+              <input id="sl-1" type="range" min="0" max="1" step="0.005" value="0.5" class="w-full accent-[var(--primary)] cursor-pointer" />
+            </div>
+            <div class="md:col-span-4">
+              <div class="flex justify-between mb-1">
+                <label for="sl-2" id="lbl-2" class="font-semibold">—</label>
+                <span id="val-2" class="font-mono font-bold text-[var(--primary)]">—</span>
+              </div>
+              <input id="sl-2" type="range" min="0" max="1" step="0.005" value="0.5" class="w-full accent-[var(--primary)] cursor-pointer" />
+            </div>
+            <div class="md:col-span-4 flex flex-wrap gap-1.5">
+              <button id="btn-act" class="btn flex-1 py-2 px-3 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-bold cursor-pointer">⚡ Действие</button>
+              <button id="btn-reset" class="btn px-2.5 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] hover:bg-[var(--accent)] cursor-pointer" title="Сброс">↻</button>
+              <button id="btn-share" class="btn px-2.5 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer" title="Скопировать ссылку на это демо">🔗</button>
+              <a id="lnk-src" href="#" target="_blank" rel="noopener" class="btn px-2.5 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] text-[var(--link)] font-mono">PDF ↗</a>
+            </div>
+          </div>
+
+          <!-- 10-Second Beginner Card (3 Crisp Columns!) -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 pt-1">
+            <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-3 space-y-1">
+              <div class="font-bold text-[var(--primary)]">💡 Что доказали простыми словами</div>
+              <p id="b-plain" class="text-[var(--muted-foreground)] leading-relaxed">—</p>
+              <p id="b-orig" class="text-[11px] font-mono text-[var(--muted-foreground)]/75 truncate pt-0.5">—</p>
+            </div>
+            <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-3 space-y-1">
+              <div class="font-bold text-[var(--warning)]">🎮 Попробуй прямо сейчас</div>
+              <p id="b-try" class="text-[var(--foreground)] leading-relaxed">—</p>
+              <p id="b-ex" class="text-[var(--muted-foreground)] leading-relaxed pt-0.5">—</p>
+            </div>
+            <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-3 space-y-1">
+              <div class="font-bold text-[var(--success)]">🌍 Зачем это человечеству</div>
+              <p id="b-prac" class="text-[var(--muted-foreground)] leading-relaxed">—</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- VIEW 3: OPENAI VS ANTHROPIC HEAD-TO-HEAD & ALL 12 ANTHROPIC DISCOVERIES -->
+  <!-- ======================================================================= -->
+  <main id="view-duels" class="hidden max-w-[1440px] w-full mx-auto px-3 sm:px-5 py-6 space-y-7 flex-1">
+    <section class="rounded-3xl bg-[var(--card)] border border-[var(--border)] p-5 sm:p-7 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">⚔️ OpenAI vs Anthropic: Главная битва математики 2026</h1>
+          <p class="text-sm text-[var(--muted-foreground)] mt-1">Две разные стратегии: массовый ковровый штурм 730 гипотез у OpenAI против 12 сверхточечных, 100% машинно-проверенных прорывов у Anthropic.</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+        <div class="rounded-2xl bg-[var(--background)] border p-4 space-y-2" style="border-color:color-mix(in srgb, var(--openai) 45%, var(--border))">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-base" style="color:var(--openai)">OpenAI · github.com/openai/math</span>
+            <span class="px-2 py-0.5 rounded-full font-mono border b-oai">730 бумаг · 375 семей</span>
+          </div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">
+            Выложили гигантскую библиотеку из ~4 000 попыток (по ~3 часа вычислений на задачу): охватили все 17 областей математики — от 9-й проблемы Смейла, ω = 9/4 и Навье–Стокса до Квази-Римана 7/8 и Хадвигера–Нельсона. 66% семейств с Lean 4, но 3 неформализованные бумаги пришлось отозвать через 36 часов из-за ошибки со знаком.
+          </p>
+        </div>
+        <div class="rounded-2xl bg-[var(--background)] border p-4 space-y-2" style="border-color:color-mix(in srgb, var(--anthropic) 45%, var(--border))">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-base" style="color:var(--anthropic)">Anthropic · formal-math + RH + Fermat</span>
+            <span class="px-2 py-0.5 rounded-full font-mono border b-ant">12 мега-прорывов</span>
+          </div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">
+            Ставка на железобетонную верификацию через два независимых ядра (Lean 4 + Rust-ядро <code>nanoda</code> / <code>con-leche</code>): <b>полная гипотеза Римана и GRH</b> (Alpöge + Claude, подтверждено Lean FRO!), <b>Великая теорема Ферма</b> (1 млн деклараций), ETH через тензорные сети, <code>VP ≠ VNP</code>, 3SUM/APSP, 4 статьи по постквантовым решёткам и 2 проблемы 3D квантовой гравитации чёрных дыр.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 Head-to-Head Duels -->
+    <section class="space-y-3">
+      <h2 class="text-lg font-extrabold tracking-tight">🥊 5 прямых дуэлей (кликай — запускай живое демо каждой стороны!)</h2>
+      <div class="space-y-3" id="duels-list"></div>
+    </section>
+
+    <!-- All 12 Anthropic Discoveries Cards -->
+    <section class="space-y-3 pb-6">
+      <h2 class="text-lg font-extrabold tracking-tight" style="color:var(--anthropic)">🟣 Все 12 открытий Anthropic 2026 года (с отдельным 60fps-демо на каждое)</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3" id="anthropic-cards"></div>
+    </section>
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- COMMAND PALETTE (⌘K / / Instant Search Across All 745 Demos & 17 Topics)-->
+  <!-- ======================================================================= -->
+  <div id="cmdk-modal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-start justify-center pt-[10vh] px-3">
+    <div class="w-full max-w-2xl rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-2xl overflow-hidden flex flex-col max-h-[75vh]">
+      <div class="p-3 border-b border-[var(--border)] flex items-center gap-2">
+        <span class="text-sm">🔍</span>
+        <input id="cmdk-input" type="search" placeholder="Найди любую из 745 теорем, тему или движок (например: Риман, Ферма, 380, чёрная дыра, решётки)..."
+          class="flex-1 bg-transparent text-sm text-[var(--foreground)] focus:outline-none" />
+        <button id="cmdk-close" class="btn px-2 py-1 rounded-md text-xs font-mono bg-[var(--background)] border border-[var(--border)] cursor-pointer">ESC</button>
+      </div>
+      <div id="cmdk-results" class="flex-1 overflow-y-auto thin-scroll p-2 space-y-1 text-xs"></div>
+    </div>
+  </div>
+
+  <footer class="border-t border-[var(--border)] py-4 text-center text-xs text-[var(--muted-foreground)]">
+    AI Math Atlas · 745 живых 60fps-демонстраций по материалам
+    <a href="https://github.com/openai/math" target="_blank" rel="noopener" class="text-[var(--link)] hover:underline">openai/math</a>,
+    <a href="https://github.com/anthropics/formal-math" target="_blank" rel="noopener" class="text-[var(--link)] hover:underline">anthropics/formal-math</a> и
+    <a href="https://github.com/anthropics/fermats-last-theorem" target="_blank" rel="noopener" class="text-[var(--link)] hover:underline">anthropics/fermats-last-theorem</a>.
+  </footer>
+
+  <script src="engines.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
