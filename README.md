@@ -1,12 +1,6 @@
-# AI Math Atlas — 745 Interactive 60fps Math Demos (OpenAI + Anthropic)
+# iprit.github.io
 
-Live site: **[https://iprit.github.io/](https://iprit.github.io/)**
+Root GitHub Pages entry point for `https://iprit.github.io/`.
 
-Интерактивный 60fps-атлас всех математических препринтов **OpenAI** ([`openai/math`](https://github.com/openai/math) — 730 активных рукописей + 3 отозванные статьи) и знаковых открытий **Anthropic** ([`anthropics/formal-math`](https://github.com/anthropics/formal-math), [`anthropics/fermats-last-theorem`](https://github.com/anthropics/fermats-last-theorem), полная гипотеза Римана и GRH в Lean 4, 3D квантовая гравитация чёрных дыр).
-
-## Что внутри
-- **🧭 Атлас 17 областей математики + 6 курируемых маршрутов** ("Топ тира S", "Все 12 открытий Anthropic", "5 дуэлей OpenAI vs Anthropic", "Космос и кванты", "ИИ и криптография", "Отозванные бумаги").
-- **🎮 745 живых 60fps-демонстраций** на базе **18 высокопроизводительных физических и математических движков** (батчинг частиц, `Uint32Array` ImageData LUTs для PDE и Изинга, вращаемые 3D-многогранники, синтезатор Римана с Web Audio, рейтрейсер фотонов чёрной дыры, диск Пуанкаре).
-- **💡 Понятно даже для чайников:** выноски-подписи прямо на холсте, реальные единицы на слайдерах, 3 мгновенных сценария-пресета на каждом демо, блок "За 10 секунд простыми словами" и ссылки на оригинальные PDF / Lean 4.
-- **⚔️ OpenAI vs Anthropic:** 5 прямых дуэлей (Риман `7/8` vs полная `1/2`, ETH в один день, `VP ≠ VNP`, чёрные дыры, Смейл #9 vs постквантовые решётки).
-- **🔍 Молниеносный поиск `⌘K` / `/`** и прямые ссылки вида `https://iprit.github.io/#demo=734`.
+Active project sites:
+- **[AI Math Atlas](https://iprit.github.io/ai-math-atlas/)** ([`IPRIT/ai-math-atlas`](https://github.com/IPRIT/ai-math-atlas)) — Interactive catalog of 745 mathematical preprints from OpenAI and Anthropic.
