@@ -99,3 +99,5 @@ canvas { display: block; touch-action: none; }
   width: 100vw !important;
   height: 100vh !important;
 }
+summary::-webkit-details-marker { display: none; }
+details[open] > summary { background: color-mix(in srgb, var(--accent) 35%, transparent); }

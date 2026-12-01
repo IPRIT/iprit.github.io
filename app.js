@@ -10,7 +10,7 @@ let SUBJ_MAP = {};
 let curView = "atlas";
 let curDemo = null;
 let curSubmode = null;
-let v1 = 0.5, v2 = 0.5;
+let v1 = 0.5, v2 = 0.5, v3 = 0.4, v4 = 0.3;
 let ES = {};
 let paused = false, speed = 1;
 let atlasOrg = "all";
@@ -87,7 +87,7 @@ document.getElementById("theme-toggle").addEventListener("click", () => {
 });
 
 // ---- VIEW SWITCHING ----
-function setView(v) {
+function setView(v, skipAutoLaunch = false) {
   curView = v;
   ["atlas", "studio", "duels"].forEach(k => document.getElementById("view-" + k).classList.toggle("hidden", k !== v));
   document.querySelectorAll("nav [data-view]").forEach(b => {
@@ -98,7 +98,7 @@ function setView(v) {
   });
   if (v === "studio") {
     resizeStage();
-    if (!curDemo) launchDemo(734);
+    if (!curDemo && !skipAutoLaunch) launchDemo(734);
   } else {
     stopAudio();
   }
@@ -323,17 +323,59 @@ function updateSliderLabels() {
   const eng = ENGINES[curDemo.e];
   document.getElementById("val-1").textContent = eng.fmt1 ? eng.fmt1(v1, curDemo, ES) : v1.toFixed(2);
   document.getElementById("val-2").textContent = eng.fmt2 ? eng.fmt2(v2, curDemo, ES) : v2.toFixed(2);
+  document.getElementById("val-3").textContent = eng.fmt3 ? eng.fmt3(v3, curDemo, ES) : v3.toFixed(2);
+  document.getElementById("val-4").textContent = eng.fmt4 ? eng.fmt4(v4, curDemo, ES) : v4.toFixed(2);
 }
 
-function launchDemo(id, forcedSubmode) {
+function buildStateUrl(exact) {
+  if (!curDemo) return location.href;
+  const base = `${location.origin}${location.pathname}#demo=${curDemo.id}`;
+  if (!exact) return base;
+  const sub = ES.mode || curSubmode || curDemo.v || "";
+  return `${base}&sub=${encodeURIComponent(sub)}&v1=${v1.toFixed(3)}&v2=${v2.toFixed(3)}&v3=${v3.toFixed(3)}&v4=${v4.toFixed(3)}`;
+}
+
+function parseHashState() {
+  const h = (location.hash || "").replace(/^#/, "");
+  if (!h) return null;
+  if (h === "atlas" || h === "duels") return { view: h };
+  const params = new URLSearchParams(h);
+  const idStr = params.get("demo");
+  if (!idStr || !/^\d+$/.test(idStr)) return null;
+  const num = (k) => {
+    const raw = params.get(k);
+    if (raw === null) return null;
+    const f = parseFloat(raw);
+    return Number.isFinite(f) ? Math.max(0, Math.min(1, f)) : null;
+  };
+  return {
+    view: "studio",
+    id: parseInt(idStr, 10),
+    sub: params.get("sub") || null,
+    v1: num("v1"), v2: num("v2"), v3: num("v3"), v4: num("v4")
+  };
+}
+
+function launchDemo(id, forcedSubmode, opts = {}) {
   const found = DEMOS.find(d => d.id === id) || DEMOS[0];
+  const eng = ENGINES[found.e];
+  const meta = ENGINE_META[found.e] || {};
+  const pres = eng.presets ? eng.presets(found) : [];
+  const p0 = pres[0] || {};
   curDemo = found;
   curSubmode = forcedSubmode || null;
-  v1 = found.v1; v2 = found.v2;
+  v1 = opts.v1 !== undefined && opts.v1 !== null ? opts.v1 : found.v1;
+  v2 = opts.v2 !== undefined && opts.v2 !== null ? opts.v2 : found.v2;
+  v3 = opts.v3 !== undefined && opts.v3 !== null ? opts.v3 : (p0.v3 !== undefined ? p0.v3 : 0.4);
+  v4 = opts.v4 !== undefined && opts.v4 !== null ? opts.v4 : (p0.v4 !== undefined ? p0.v4 : 0.3);
   document.getElementById("sl-1").value = v1;
   document.getElementById("sl-2").value = v2;
+  document.getElementById("sl-3").value = v3;
+  document.getElementById("sl-4").value = v4;
   document.getElementById("lbl-1").textContent = found.p1;
   document.getElementById("lbl-2").textContent = found.p2;
+  document.getElementById("lbl-3").textContent = meta.p3 || "Экспертный параметр 3";
+  document.getElementById("lbl-4").textContent = meta.p4 || "Экспертный параметр 4";
   document.getElementById("btn-act").textContent = "⚡ " + found.a;
   document.getElementById("lnk-src").href = found.url;
 
@@ -355,7 +397,7 @@ function launchDemo(id, forcedSubmode) {
   lEl.className = found.l ? "px-1.5 py-0.2 rounded border font-mono text-[10px] b-L" : "px-1.5 py-0.2 rounded border border-[var(--border)] font-mono text-[10px] text-[var(--muted-foreground)]";
   document.getElementById("h-title").textContent = found.rt;
   document.getElementById("h-formula").textContent = found.fm;
-  document.getElementById("h-hint").textContent = `${ENGINE_META[found.e]?.icon || ""} ${ENGINE_META[found.e]?.hint || ""}`;
+  document.getElementById("h-hint").textContent = `${meta.icon || ""} ${meta.hint || ""}`;
 
   // 10-second beginner guide
   document.getElementById("b-plain").textContent = found.tk;
@@ -365,14 +407,13 @@ function launchDemo(id, forcedSubmode) {
   document.getElementById("b-prac").textContent = found.pr || "";
 
   // Init engine + clear canvas
-  const eng = ENGINES[found.e];
   ES = eng.init(found, curSubmode);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.fillStyle = getPal().bg; ctx.fillRect(0, 0, W, H);
   updateSliderLabels();
 
   // Render Submode switcher pills
-  const subs = ENGINE_META[found.e]?.submodes || [];
+  const subs = meta.submodes || [];
   const subBox = document.getElementById("submode-pills");
   subBox.innerHTML = `<span class="text-[var(--muted-foreground)] font-semibold mr-1">Режим:</span>` + subs.map(([sk, sl]) => {
     const active = (ES.mode || curSubmode || found.v) === sk;
@@ -380,17 +421,24 @@ function launchDemo(id, forcedSubmode) {
   }).join("");
   subBox.querySelectorAll("[data-sub]").forEach(b => b.addEventListener("click", () => launchDemo(found.id, b.dataset.sub)));
 
-  // Render 3 instant presets
-  const pres = eng.presets ? eng.presets(found) : [];
+  // Render 3 instant presets (sets all 4 sliders v1..v4!)
   const preBox = document.getElementById("preset-pills");
   preBox.innerHTML = `<span class="text-[var(--muted-foreground)] font-semibold mr-1">Сценарий:</span>` + pres.map((pr, i) =>
     `<button data-pre="${i}" class="btn px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] text-[11px] font-medium cursor-pointer">${esc(pr.name)}</button>`
   ).join("");
   preBox.querySelectorAll("[data-pre]").forEach(b => b.addEventListener("click", () => {
     const pr = pres[+b.dataset.pre];
+    if (pr.sub && (ES.mode || curSubmode) !== pr.sub) {
+      launchDemo(found.id, pr.sub, { v1: pr.v1, v2: pr.v2, v3: pr.v3, v4: pr.v4 });
+      return;
+    }
     v1 = pr.v1; v2 = pr.v2;
+    if (pr.v3 !== undefined) v3 = pr.v3;
+    if (pr.v4 !== undefined) v4 = pr.v4;
     document.getElementById("sl-1").value = v1;
     document.getElementById("sl-2").value = v2;
+    document.getElementById("sl-3").value = v3;
+    document.getElementById("sl-4").value = v4;
     updateSliderLabels();
   }));
 
@@ -398,21 +446,37 @@ function launchDemo(id, forcedSubmode) {
 
   curIdx = Math.max(0, filtered.findIndex(x => x.id === found.id));
   document.getElementById("st-pos").textContent = `${curIdx + 1} / ${filtered.length || DEMOS.length}`;
-  if (location.hash !== `#demo=${found.id}`) history.replaceState(null, "", `#demo=${found.id}`);
+  if (!opts.fromHash && location.hash !== `#demo=${found.id}`) history.replaceState(null, "", `#demo=${found.id}`);
   renderList();
 }
 
 // ---- CONTROLS & KEYBOARD ----
 document.getElementById("sl-1").addEventListener("input", e => { v1 = parseFloat(e.target.value); updateSliderLabels(); });
 document.getElementById("sl-2").addEventListener("input", e => { v2 = parseFloat(e.target.value); updateSliderLabels(); });
+document.getElementById("sl-3").addEventListener("input", e => { v3 = parseFloat(e.target.value); updateSliderLabels(); });
+document.getElementById("sl-4").addEventListener("input", e => { v4 = parseFloat(e.target.value); updateSliderLabels(); });
 document.getElementById("btn-act").addEventListener("click", () => { if (curDemo) ENGINES[curDemo.e].action(curDemo, ES); });
 document.getElementById("btn-reset").addEventListener("click", () => { if (curDemo) launchDemo(curDemo.id); });
-document.getElementById("btn-share").addEventListener("click", () => {
+document.getElementById("btn-wild").addEventListener("click", () => {
   if (!curDemo) return;
-  const url = `${location.origin}${location.pathname}#demo=${curDemo.id}`;
-  navigator.clipboard?.writeText(url);
-  const b = document.getElementById("btn-share"); b.textContent = "✓"; setTimeout(() => { b.textContent = "🔗"; }, 1200);
+  const extreme = () => (Math.random() < 0.5 ? 0.05 + Math.random() * 0.22 : 0.78 + Math.random() * 0.22);
+  v1 = extreme(); v2 = extreme(); v3 = extreme(); v4 = 0.72 + Math.random() * 0.28;
+  document.getElementById("sl-1").value = v1;
+  document.getElementById("sl-2").value = v2;
+  document.getElementById("sl-3").value = v3;
+  document.getElementById("sl-4").value = v4;
+  ENGINES[curDemo.e].action(curDemo, ES);
+  updateSliderLabels();
 });
+function copyUrl(exact, btnId, origLabel) {
+  if (!curDemo) return;
+  const url = buildStateUrl(exact);
+  navigator.clipboard?.writeText(url);
+  if (exact) history.replaceState(null, "", url.slice(url.indexOf("#")));
+  const b = document.getElementById(btnId); b.textContent = "✓ Скопировано"; setTimeout(() => { b.textContent = origLabel; }, 1400);
+}
+document.getElementById("btn-share").addEventListener("click", () => copyUrl(false, "btn-share", "🔗"));
+document.getElementById("btn-share-exact").addEventListener("click", () => copyUrl(true, "btn-share-exact", "🔗 Точный URL"));
 document.getElementById("st-prev").addEventListener("click", () => {
   const arr = filtered.length ? filtered : DEMOS;
   curIdx = (curIdx - 1 + arr.length) % arr.length; launchDemo(arr[curIdx].id);
@@ -530,7 +594,7 @@ function loop(now) {
     const wNow = cv.clientWidth || 960, hNow = cv.clientHeight || 510;
     if (Math.abs(wNow - W) > 2 || Math.abs(hNow - H) > 2) resizeStage();
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    const metric = ENGINES[curDemo.e].draw(ctx, W, H, curDemo, ES, getPal(), now, v1, v2, PTR, rawDt * speed);
+    const metric = ENGINES[curDemo.e].draw(ctx, W, H, curDemo, ES, getPal(), now, v1, v2, PTR, rawDt * speed, v3, v4);
     document.getElementById("h-metric").textContent = metric || "";
   }
   PTR.dx = 0; PTR.dy = 0; PTR.clicked = false;
@@ -573,10 +637,19 @@ async function boot() {
   applyFilter();
   document.getElementById("loading-screen").classList.add("hidden");
 
-  // Support direct links #demo=734!
-  const m = location.hash.match(/demo=(\d+)/);
-  if (m) { setView("studio"); launchDemo(parseInt(m[1], 10)); }
-  else setView("atlas");
+  // Support direct links & live hashchange (#demo=734&sub=...&v1=...&v2=...&v3=...&v4=...)!
+  function syncFromHash() {
+    const hs = parseHashState();
+    if (!hs) { setView("atlas"); return; }
+    if (hs.view === "studio") {
+      setView("studio", true);
+      launchDemo(hs.id, hs.sub, { v1: hs.v1, v2: hs.v2, v3: hs.v3, v4: hs.v4, fromHash: true });
+    } else {
+      setView(hs.view);
+    }
+  }
+  window.addEventListener("hashchange", syncFromHash);
+  syncFromHash();
 
   requestAnimationFrame(loop);
 }
