@@ -60,8 +60,8 @@ function glowStroke(ctx, drawPath, color, width, alphaGlow = 0.22) {
 function pill(ctx, W, H, x, y, text, color, p) {
   ctx.save(); ctx.font = "600 11.5px ui-monospace, SFMono-Regular, Menlo, monospace";
   const tw = ctx.measureText(text).width, pw = tw + 14, ph = 22;
-  const bx = Math.max(8, Math.min(W - pw - 8, x - pw * 0.5));
-  const by = Math.max(60, Math.min(H - ph - 38, y - ph * 0.5));
+  const bx = Math.max(10, Math.min(W - pw - 10, x - pw * 0.5));
+  const by = Math.max(82, Math.min(H - ph - 44, y - ph * 0.5));
   ctx.fillStyle = p.light ? "rgba(255,255,255,0.92)" : "rgba(11,16,28,0.90)";
   ctx.strokeStyle = color; ctx.lineWidth = 1.4;
   ctx.beginPath();
@@ -823,7 +823,7 @@ ENGINES.zeta = {
   draw(ctx, W, H, d, st, p, now, v1, v2, PTR, dt, v3 = 0, v4 = 0.35) {
     drawBackdrop(ctx, W, H, p);
     const nH = Math.max(1, Math.round(1 + v1 * 49)), showNormErr = v3 > 0.5, xMax = Math.round(40 + v4 * 120);
-    const lx = 24, ly = 74, lw = Math.round(W * 0.34), lh = H - 122, tx = r => lx + r * lw;
+    const lx = 24, ly = 104, lw = Math.round(W * 0.34), lh = H - 152, tx = r => lx + r * lw;
     const shieldLim = st.fullRH ? 0.50 : 0.875;
 
     if (PTR.down && PTR.x * W >= lx && PTR.x * W <= lx + lw && PTR.y * H >= ly && PTR.y * H <= ly + lh) {
@@ -2366,7 +2366,7 @@ ENGINES.egypt_arith = {
         const b = Math.min(nBins - 1, Math.max(0, Math.floor(r * nBins)));
         bins[b]++; cnt++; if (r >= 0.5) gtHalf++;
       }
-      const padL = 56, padR = 28, padT = 86, padB = 56, pw = W - padL - padR, ph = H - padT - padB;
+      const padL = 56, padR = 28, padT = 108, padB = 56, pw = W - padL - padR, ph = H - padT - padB;
       ctx.strokeStyle = p.border; ctx.strokeRect(padL, padT, pw, ph);
       const maxDens = 2.6;
       const bw = pw / nBins;

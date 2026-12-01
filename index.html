@@ -208,7 +208,7 @@
           <canvas id="stage" width="960" height="520" class="w-full h-[430px] sm:h-[510px] cursor-crosshair"></canvas>
 
           <!-- Top-Left Identity HUD -->
-          <div class="hud absolute top-3 left-3 max-w-[68%] px-3 py-2 rounded-xl text-xs space-y-0.5 pointer-events-none">
+          <div class="hud absolute top-3 left-3 max-w-[53%] px-3 py-2 rounded-xl text-xs space-y-0.5 pointer-events-none">
             <div class="flex items-center gap-1.5 flex-wrap">
               <span id="h-org" class="px-1.5 py-0.2 rounded border font-mono font-bold text-[10px] b-oai">OpenAI</span>
               <span id="h-id" class="font-mono font-bold text-[var(--primary)]">#1</span>
@@ -219,7 +219,7 @@
           </div>
 
           <!-- Top-Right Formula + Live Metric + FPS -->
-          <div class="hud absolute top-3 right-3 px-3 py-2 rounded-xl text-xs text-right pointer-events-none max-w-[44%]">
+          <div class="hud absolute top-3 right-3 px-3 py-2 rounded-xl text-xs text-right pointer-events-none max-w-[42%]">
             <div class="flex items-center justify-end gap-2">
               <span id="h-formula" class="font-mono font-bold text-[var(--primary)] truncate">—</span>
               <span id="h-fps" class="px-1.5 py-0.2 rounded bg-[var(--background)] border border-[var(--border)] font-mono text-[10px] text-[var(--success)]">60 FPS</span>
@@ -251,7 +251,7 @@
           </div>
 
           <!-- Sliders + Primary Action -->
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-center">
             <div class="md:col-span-4">
               <div class="flex justify-between mb-1">
                 <label for="sl-1" id="lbl-1" class="font-semibold">—</label>
@@ -266,12 +266,12 @@
               </div>
               <input id="sl-2" type="range" min="0" max="1" step="0.005" value="0.5" class="w-full accent-[var(--primary)] cursor-pointer" />
             </div>
-            <div class="md:col-span-4 flex flex-wrap gap-1.5">
-              <button id="btn-act" class="btn flex-1 py-2 px-3 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-bold cursor-pointer">⚡ Действие</button>
-              <button id="btn-reset" class="btn px-2.5 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] hover:bg-[var(--accent)] cursor-pointer" title="Сброс">↻</button>
-              <button id="btn-share" class="btn px-2.5 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer" title="Скопировать ссылку на это демо">🔗</button>
-              <a id="lnk-lean" href="#" target="_blank" rel="noopener" class="hidden btn px-2.5 py-2 rounded-xl border b-L font-mono font-bold" title="Открыть формализацию в Lean 4">🛡️ Lean ↗</a>
-              <a id="lnk-src" href="#" target="_blank" rel="noopener" class="btn px-2.5 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] text-[var(--link)] font-mono">PDF ↗</a>
+            <div class="md:col-span-4 flex flex-wrap items-center gap-1.5">
+              <button id="btn-act" class="btn flex-1 min-w-[130px] h-9 px-3 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-bold cursor-pointer truncate">⚡ Действие</button>
+              <button id="btn-reset" class="btn h-9 px-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] hover:bg-[var(--accent)] cursor-pointer shrink-0 inline-flex items-center justify-center" title="Сброс">↻</button>
+              <button id="btn-share" class="btn h-9 px-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer shrink-0 inline-flex items-center justify-center" title="Скопировать ссылку на это демо">🔗</button>
+              <a id="lnk-lean" href="#" target="_blank" rel="noopener" class="hidden btn h-9 px-2.5 rounded-xl border b-L font-mono font-bold shrink-0 inline-flex items-center justify-center whitespace-nowrap" title="Открыть формализацию в Lean 4">🛡️ Lean ↗</a>
+              <a id="lnk-src" href="#" target="_blank" rel="noopener" class="btn h-9 px-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] text-[var(--link)] font-mono shrink-0 inline-flex items-center justify-center whitespace-nowrap">PDF ↗</a>
             </div>
           </div>
 
