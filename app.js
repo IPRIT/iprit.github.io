@@ -46,6 +46,12 @@ function getPal() {
   };
 }
 function esc(s) { return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function expandUrl(u) {
+  if (!u) return "";
+  if (u.startsWith("o:")) return "https://github.com/openai/math/" + u.slice(2);
+  if (u.startsWith("a:")) return "https://github.com/anthropics/formal-math/" + u.slice(2);
+  return u;
+}
 
 // Web Audio for Zeta harmonics
 let audioCtx = null, soundOn = false, oscNodes = [];
@@ -244,9 +250,12 @@ function renderDuels() {
         <div class="font-bold text-sm leading-snug">${esc(d.rt)}</div>
         <p class="text-[var(--muted-foreground)] leading-relaxed">${esc(d.tk)}</p>
       </div>
-      <div class="flex items-center justify-between pt-2 border-t border-[var(--border)]">
+      <div class="flex items-center justify-between gap-2 pt-2 border-t border-[var(--border)] flex-wrap">
         <button data-launch="${d.id}" class="btn px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer">▶ Запустить 60fps демо</button>
-        <a href="${esc(d.url)}" target="_blank" rel="noopener" class="text-[var(--link)] hover:underline font-mono">Источник ↗</a>
+        <div class="flex items-center gap-2 font-mono">
+          ${d.lu ? `<a href="${esc(expandUrl(d.lu))}" target="_blank" rel="noopener" class="px-2 py-1 rounded border b-L text-[11px] font-bold hover:opacity-85">🛡️ Lean ↗</a>` : ""}
+          <a href="${esc(expandUrl(d.url))}" target="_blank" rel="noopener" class="text-[var(--link)] hover:underline">Источник ↗</a>
+        </div>
       </div>
     </div>
   `).join("");
@@ -377,7 +386,31 @@ function launchDemo(id, forcedSubmode, opts = {}) {
   document.getElementById("lbl-3").textContent = meta.p3 || "Экспертный параметр 3";
   document.getElementById("lbl-4").textContent = meta.p4 || "Экспертный параметр 4";
   document.getElementById("btn-act").textContent = "⚡ " + found.a;
-  document.getElementById("lnk-src").href = found.url;
+  const srcUrl = expandUrl(found.url);
+  const leanUrl = expandUrl(found.lu);
+  document.getElementById("lnk-src").href = srcUrl;
+  const lnkLean = document.getElementById("lnk-lean");
+  if (leanUrl) { lnkLean.href = leanUrl; lnkLean.classList.remove("hidden"); }
+  else { lnkLean.classList.add("hidden"); }
+
+  // Render verified Lean 4 + companion documents & resources strip
+  const resBox = document.getElementById("res-links");
+  const chips = [
+    `<a href="${esc(srcUrl)}" target="_blank" rel="noopener" class="btn px-2.5 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] text-[var(--link)] font-medium">📄 Основной документ ↗</a>`
+  ];
+  if (leanUrl) {
+    chips.push(`<a href="${esc(leanUrl)}" target="_blank" rel="noopener" class="btn px-2.5 py-1 rounded-lg border b-L font-semibold hover:opacity-85">🛡️ Доказательство в Lean 4 ↗</a>`);
+  } else {
+    chips.push(`<span class="px-2.5 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)] font-mono text-[11px]">Без Lean 4</span>`);
+  }
+  const seenUrls = new Set([srcUrl, leanUrl].filter(Boolean));
+  (found.rs || []).forEach(([lbl, rawU]) => {
+    const u = expandUrl(rawU);
+    if (!u || seenUrls.has(u)) return;
+    seenUrls.add(u);
+    chips.push(`<a href="${esc(u)}" target="_blank" rel="noopener" class="btn px-2.5 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] text-[var(--foreground)] font-medium">${esc(lbl)} ↗</a>`);
+  });
+  resBox.innerHTML = `<span class="text-[var(--muted-foreground)] font-semibold mr-1">📚 Источники и Lean:</span>` + chips.join("");
 
   // Identity HUD & Breadcrumbs
   const sm = SUBJ_MAP[found.s] || { icon: "📘", ru: found.s };
